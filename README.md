@@ -1,51 +1,120 @@
-# Welcome to your Expo app 👋
+# Grand Stay — Hotel Reservation Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native (Expo) app for browsing hotel rooms, reserving stays and managing bookings. It gets its data from a Laravel REST API.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Register, log in and log out
+- Home screen with a featured room and shortcuts
+- Room search and filtering (Standard, Deluxe, Luxury)
+- Room details
+- Reservation with a date picker, optional services and a review step
+- Booking list and booking details
+- Payment by Cash, Card or GCash (demo only, no real money is charged)
+- Reservation cancellation, when the API allows it
+- Profile screen
 
-   ```bash
-   npm install
-   ```
+## Tech stack
 
-2. Start the app
+| Part | Technology |
+|---|---|
+| App | React Native, Expo, TypeScript, Expo Router |
+| API | Laravel REST API (`/api/v1`) |
+| Database | MySQL |
 
-   ```bash
-   npx expo start
-   ```
+## Requirements
 
-In the output, you'll find options to open the app in a
+- Node.js (LTS) and npm
+- PHP, Composer and MySQL
+- The Laravel backend project
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Setup
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 1. Start the API
 
-## Get a fresh project
-
-When you're ready, run:
+In the Laravel project folder, with the database set in `.env`:
 
 ```bash
-npm run reset-project
+composer install
+php artisan migrate
+php artisan serve
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+The API runs at `http://127.0.0.1:8000`.
 
-## Learn more
+### 2. Start the app
 
-To learn more about developing your project with Expo, look at the following resources:
+In the app folder:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm install
+npx expo start
+```
 
-## Join the community
+Press `w` to open the app in a web browser.
 
-Join our community of developers creating universal apps.
+### 3. API address
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-# Hotel_Reservation-Expo
+The address is set in `lib/config.ts`:
+
+```ts
+export const API_URL = 'http://127.0.0.1:8000/api/v1';
+```
+
+`127.0.0.1` only works on the computer running Laravel. To test on a phone:
+
+1. Connect the phone and computer to the same Wi-Fi.
+2. Replace `127.0.0.1` with the computer's IP address, for example `http://192.168.1.5:8000/api/v1`.
+3. Start Laravel with `php artisan serve --host=0.0.0.0`.
+
+## Project structure
+
+```text
+app/
+  _layout.tsx           Root layout and login guard
+  login.tsx
+  register.tsx
+  (tabs)/
+    _layout.tsx         Bottom tab bar
+    index.tsx           Home
+    rooms.tsx           Room list
+    reservations.tsx    My Bookings
+    profile.tsx
+  rooms/[id].tsx        Room details
+  reserve/[id].tsx      Reservation and review
+  booking/[id].tsx      Booking details and cancellation
+  payment/[id].tsx      Payment
+components/             Shared UI (buttons, inputs, cards, date picker)
+context/                Authentication
+lib/                    API client, theme, types and helpers
+```
+
+## API endpoints used
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/rooms` | List and search rooms |
+| GET | `/rooms/{room}` | Room details |
+| GET | `/services` | Optional hotel services |
+| GET | `/reservations` | The user's reservations |
+| POST | `/reservations` | Create a reservation |
+| POST | `/reservations/{id}/cancel` | Cancel a reservation |
+| POST | `/reservations/{id}/payments` | Record a payment |
+
+Creating a reservation and paying send an `Idempotency-Key` header to prevent duplicate submissions.
+
+## Design
+
+- Primary navy `#14213d` and gold `#d4a017`
+- Playfair Display headings
+- Colors, spacing and text styles are in `lib/theme.ts`
+- The design guide is `designhotel.md`
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| Blank page or old code showing | Run `npx expo start -c` |
+| `Unable to resolve "..."` | Install the package with `npx expo install <package>` |
+| "Unmatched Route" | Check that file and folder names under `app/` match the structure above |
+| "Cannot reach the server" | Make sure Laravel is running and `API_URL` is correct |
